@@ -1,0 +1,88 @@
+{
+	"name": "WhatsApp auto-reply with Z·TitusOne",
+	"nodes": [
+		{
+			"parameters": {
+				"events": ["ReceivedCallback"],
+				"options": {
+					"ignoreFromMe": true,
+					"ignoreGroups": true
+				}
+			},
+			"name": "Z·TitusOne Trigger",
+			"type": "n8n-nodes-ztitusone.zTitusOneTrigger",
+			"typeVersion": 1,
+			"position": [0, 0],
+			"webhookId": "6f0c8f7e-2f4b-4a5e-9a7d-3c2b1a0f9e81",
+			"credentials": {
+				"zTitusOneApi": {
+					"id": "",
+					"name": "Z·TitusOne account"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "loose",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "d3c9a1e2-5b7f-4c10-8e2a-1f4b6c8d0a93",
+							"leftValue": "={{ $json.text?.message }}",
+							"rightValue": "",
+							"operator": {
+								"type": "string",
+								"operation": "notEmpty",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"name": "Is a text message?",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [220, 0]
+		},
+		{
+			"parameters": {
+				"resource": "message",
+				"operation": "sendText",
+				"phone": "={{ $('Z·TitusOne Trigger').item.json.phone }}",
+				"message": "=Hi {{ $('Z·TitusOne Trigger').item.json.senderName || 'there' }}, thanks for your message! We will get back to you shortly.",
+				"additionalOptions": {
+					"delayTyping": 3,
+					"replyToMessageId": "={{ $('Z·TitusOne Trigger').item.json.messageId }}"
+				}
+			},
+			"name": "Reply on WhatsApp",
+			"type": "n8n-nodes-ztitusone.zTitusOne",
+			"typeVersion": 1,
+			"position": [440, -100],
+			"credentials": {
+				"zTitusOneApi": {
+					"id": "",
+					"name": "Z·TitusOne account"
+				}
+			}
+		}
+	],
+	"connections": {
+		"Z·TitusOne Trigger": {
+			"main": [[{ "node": "Is a text message?", "type": "main", "index": 0 }]]
+		},
+		"Is a text message?": {
+			"main": [[{ "node": "Reply on WhatsApp", "type": "main", "index": 0 }], []]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	}
+}
